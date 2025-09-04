@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Professional Portfolio — JAHI</title>
+  <meta name="description" content="Animated, responsive portfolio website for showcasing projects, skills, and contact details." />
+  <style>
+    /* ------------------------------
+       DESIGN TOKENS
+    ------------------------------ */
+    :root {
+      --bg: #0b0f14;             /* base background */
+      --bg-soft: #0f1722;         /* card background */
+      --text: #e6edf6;            /* main text */
+      --muted: #9cb3c9;           /* secondary text */
+      --brand: #67e8f9;           /* accent 1 */
+      --brand-2: #a78bfa;         /* accent 2 */
+      --brand-3: #34d399;         /* accent 3 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 20px;
+      --card-glow: 0 0 0 1px rgba(255,255,255,.06),
+                   0 10px 30px rgba(0,0,0,.35),
+                   0 0 40px rgba(103,232,249,.05);
+      --nav-height: 72px;
+      --ring: 0 0 0 3px rgba(103,232,249,.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-soft: #ffffff;
+      --text: #0b1220;
+      --muted: #5b6b7c;
+      --brand: #0ea5e9;
+      --brand-2: #7c3aed;
+      --brand-3: #059669;
+      --card-glow: 0 0 0 1px rgba(0,0,0,.06),
+                   0 10px 20px rgba(2,6,23,.08),
+                   0 0 40px rgba(14,165,233,.08);
+      --ring: 0 0 0 3px rgba(14,165,233,.25);
+    }
+
+    /* Global resets */
+    *,*::before,*::after{ box-sizing:border-box }
+    html{ scroll-behavior:smooth }
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: var(--bg); color: var(--text);
+      line-height:1.6; overflow-x:hidden;
+    }
+    img{ max-width:100%; display:block }
+    a{ color:inherit; text-decoration:none }
+    button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer }
+
+    /* Utility */
+    .container{ width:min(1200px, 90vw); margin:0 auto }
+    .section{ padding: clamp(64px, 10vw, 120px) 0 }
+    .grid{ display:grid; gap: clamp(16px, 2vw, 28px) }
+    .pill{ display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:linear-gradient(90deg, rgba(103,232,249,.1), rgba(167,139,250,.1)); border:1px solid rgba(255,255,255,.08) }
+    .btn{ position:relative; display:inline-flex; align-items:center; gap:10px; padding:14px 18px; border-radius:12px; background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#041016; font-weight:700; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
+    .btn:hover{ transform: translateY(-2px) }
+    .btn:active{ transform: translateY(0); box-shadow:none }
+    .btn.secondary{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.12) }
+    .btn.secondary:hover{ box-shadow: var(--shadow) }
+
+    /* Top progress bar */
+    .progress{ position:fixed; inset:0 auto auto 0; height:4px; width:0; background:linear-gradient(90deg, var(--brand), var(--brand-2)); z-index:9999 }
+
+    /* NAV */
+    nav{ position:sticky; top:0; z-index:50; backdrop-filter: blur(10px); background: linear-gradient( to bottom, rgba(12,18,28,.85), rgba(12,18,28,.55) ); border-bottom:1px solid rgba(255,255,255,.06) }
+    [data-theme="light"] nav{ background: rgba(255,255,255,.65); }
+    .nav-inner{ height:var(--nav-height); display:flex; align-items:center; justify-content:space-between }
+    .brand{ display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.5px }
+    .logo{ width:36px; height:36px; border-radius:12px; background: conic-gradient(from 180deg at 50% 50%, var(--brand), var(--brand-2), var(--brand-3), var(--brand)); box-shadow: 0 8px 20px rgba(0,0,0,.35) }
+    .nav-links{ display:flex; gap:20px; align-items:center }
+    .nav-links a{ padding:10px 12px; border-radius:10px; font-weight:600; color:var(--muted) }
+    .nav-links a:hover, .nav-links a.active{ color:var(--text); background:rgba(255,255,255,.06) }
+
+    /* HERO */
+    .hero{ position:relative; overflow:hidden; background: radial-gradient(650px 300px at 10% -20%, rgba(103,232,249,.25), transparent 60%),
+                                   radial-gradient(600px 300px at 90% -20%, rgba(167,139,250,.25), transparent 60%);
+    }
+    .hero .container{ display:grid; grid-template-columns: 1.2fr .8fr; align-items:center; gap:40px; min-height: calc(100dvh - var(--nav-height)) }
+    .headline{ font-size: clamp(34px, 5vw, 64px); line-height:1.05; letter-spacing:-.02em; font-weight:900 }
+    .sub{ color:var(--muted); font-size: clamp(16px, 2vw, 20px) }
+    .cta{ display:flex; gap:12px; flex-wrap:wrap; margin-top:22px }
+
+    /* Floating shapes */
+    .blob{ position:absolute; filter: blur(50px); opacity:.6; pointer-events:none; mix-blend-mode: screen }
+    .blob.one{ width:360px; height:360px; background: radial-gradient(circle at 30% 30%, var(--brand), transparent 60%); left:-80px; top:120px; animation: float 12s ease-in-out infinite }
+    .blob.two{ width:460px; height:460px; background: radial-gradient(circle at 70% 50%, var(--brand-2), transparent 60%); right:-120px; top:-80px; animation: float 14s ease-in-out infinite reverse }
+    .blob.three{ width:260px; height:260px; background: radial-gradient(circle at 50% 50%, var(--brand-3), transparent 60%); right:10%; bottom:10%; animation: float 16s ease-in-out infinite }
+
+    @keyframes float { 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-20px) } }
+
+    /* Portrait card */
+    .portrait{ position:relative; aspect-ratio: 4/5; border-radius: var(--radius); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); box-shadow: var(--card-glow); overflow:hidden }
+    .portrait::after{ content:""; position:absolute; inset:auto -20% -40% -20%; height:60%; background: radial-gradient(60% 140% at 50% 10%, rgba(103,232,249,.25), transparent 60%); transform: rotate(12deg) }
+    .portrait img{ width:100%; height:100%; object-fit:cover; filter:saturate(1.05) contrast(1.05) }
+    .badge{ position:absolute; right:14px; top:14px; padding:10px 12px; border-radius:999px; font-weight:700; font-size:12px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.12) }
+
+    /* SECTION HEADERS */
+    h2.section-title{ font-size: clamp(24px, 3.6vw, 40px); margin:0 0 10px; letter-spacing:-.02em }
+    p.section-sub{ margin:0 0 32px; color:var(--muted) }
+
+    /* ABOUT */
+    .about .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+    .stat{ padding:18px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:16px; box-shadow: var(--card-glow); text-align:center }
+    .stat b{ display:block; font-size: clamp(22px, 4vw, 36px) }
+
+    /* SKILLS */
+    .skills-grid{ grid-template-columns: repeat( auto-fit, minmax(180px, 1fr) ) }
+    .chip{ padding:10px 12px; border-radius:12px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-weight:700 }
+
+    /* PROJECTS */
+    .projects-grid{ grid-template-columns: repeat( auto-fit, minmax(280px, 1fr) ) }
+    .card{ position:relative; border-radius:18px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); overflow:hidden; box-shadow: var(--card-glow); transition: transform .25s ease }
+    .card:hover{ transform: translateY(-6px) }
+    .card-media{ aspect-ratio: 16/10; background: radial-gradient(120% 120% at 0% 0%, rgba(103,232,249,.15), transparent 50%), radial-gradient(110% 110% at 100% 0%, rgba(167,139,250,.15), transparent 50%); display:grid; place-items:center }
+    .card-media svg{ width:56px; height:56px; opacity:.9 }
+    .card-body{ padding:18px }
+    .card h3{ margin:0 0 6px }
+    .tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+    .tag{ font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1) }
+
+    /* EXPERIENCE */
+    .timeline{ position:relative; padding-left:24px }
+    .timeline::before{ content:""; position:absolute; left:8px; top:0; bottom:0; width:2px; background:linear-gradient(var(--brand), var(--brand-2)) }
+    .time-item{ position:relative; padding-bottom:18px }
+    .time-item::before{ content:""; position:absolute; left:-2px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--brand) }
+    .time-item h3{ margin:.2rem 0 }
+    .time-item small{ color:var(--muted) }
+
+    /* CONTACT */
+    form{ display:grid; gap:14px }
+    .field{ display:grid; gap:8px }
+    input, textarea{ width:100%; padding:14px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color:inherit; outline:none }
+    input:focus, textarea:focus{ box-shadow: var(--ring) }
+
+    /* FOOTER */
+    footer{ padding:40px 0; border-top:1px solid rgba(255,255,255,.08); color:var(--muted) }
+
+    /* SCROLL REVEAL */
+    .reveal{ opacity:0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease }
+    .reveal.show{ opacity:1; transform:none }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px){ .hero .container{ grid-template-columns:1fr } .portrait{ order:-1 } }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce){
+      *{ animation: none !important; transition: none !important }
+      html{ scroll-behavior:auto }
+    }
+
+    /* Anchor offset for sticky nav */
+    section{ scroll-margin-top: calc(var(--nav-height) + 20px) }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <nav aria-label="Main" role="navigation">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Homepage">
+        <span class="logo" aria-hidden="true"></span>
+        <span>JAHI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+        <button id="themeToggle" aria-label="Toggle theme" title="Toggle theme">🌓</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <!-- HERO -->
+    <header class="hero section" id="home" aria-label="Introduction">
+      <div class="blob one" aria-hidden="true"></div>
+      <div class="blob two" aria-hidden="true"></div>
+      <div class="blob three" aria-hidden="true"></div>
+      <div class="container">
+        <div>
+          <span class="pill">👋 Hello, I'm <b style="margin-left:6px">JAHI</b></span>
+          <h1 class="headline reveal">I craft modern, accessible, and <span style="background:linear-gradient(90deg,var(--brand),var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent">animated</span> web experiences.</h1>
+          <p class="sub reveal" style="max-width:60ch">Full‑stack developer focused on delightful UIs, performance, and clean architecture. I turn complex problems into elegant, scalable products.</p>
+          <div class="cta reveal">
+            <a href="#projects" class="btn" aria-label="View projects">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 6h10v12H10z" opacity=".3"/><path d="M8 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 2v12h10V6H10Z"/></svg>
+              View Projects
+            </a>
+            <a href="#contact" class="btn secondary" aria-label="Get in touch">Contact Me</a>
+            <a href="#" class="btn secondary" download aria-label="Download resume">Download Résumé</a>
+          </div>
+        </div>
+        <div class="portrait reveal" aria-label="Profile photo">
+          <!-- Replace the placeholder image with your own -->
+          <img src="https://scontent.fdac31-1.fna.fbcdn.net/v/t39.30808-6/506453993_122210121494144557_6058439608923834858_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeE56aL3YtBeByiimquUn3lFrlAP2ipZ6ruuUA_aKlnqu_gI_pcQAlfj4sWuq85bGpzKAt6i1-8lM-T4N0sehHrz&_nc_ohc=OWmr-TDauhYQ7kNvwEm8g9t&_nc_oc=AdmdDNfj7Zk_tHu3hICXYJqMERLidk0YE5z4pfTmfAjNxuoyG58PkD2BjESMWQ17DQg&_nc_zt=23&_nc_ht=scontent.fdac31-1.fna&_nc_gid=n8pYromhvdAQU2vIiwC09g&oh=00_AfXspMUD-GT2_BKjdXnSN5qlzqEigc3olyhet_T0Xkz2wg&oe=68BBB549" alt="Portrait of JAHI" loading="lazy" />
+          <span class="badge">Available for work</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ABOUT -->
+    <section id="about" class="about section">
+      <div class="container">
+        <h2 class="section-title reveal">About</h2>
+        <p class="section-sub reveal" style="max-width:70ch">I’m a developer with a passion for building polished digital products. I love design systems, thoughtful animations, and resilient backends. Previously at <b>Company</b>, I shipped features used by thousands of users.</p>
+        <div class="stats">
+          <div class="stat reveal"><b>5+ yrs</b> Experience</div>
+          <div class="stat reveal"><b>30+</b> Projects</div>
+          <div class="stat reveal"><b>100%</b> Passion</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section">
+      <div class="container">
+        <h2 class="section-title reveal">Skills</h2>
+        <p class="section-sub reveal">A toolkit for shipping quality at speed.</p>
+        <div class="grid skills-grid">
+          <div class="chip reveal">HTML • CSS • JS/TS</div>
+          <div class="chip reveal">React • Next.js</div>
+          <div class="chip reveal">Node • Express</div>
+          <div class="chip reveal">REST • GraphQL</div>
+          <div class="chip reveal">Postgres • MongoDB</div>
+          <div class="chip reveal">Docker • CI/CD</div>
+          <div class="chip reveal">Design Systems</div>
+          <div class="chip reveal">Accessibility (a11y)</div>
+          <div class="chip reveal">Testing (Jest/RTL)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <div class="container">
+        <h2 class="section-title reveal">Featured Projects</h2>
+        <p class="section-sub reveal">Some things I’m proud of. Hover for a little sparkle ✨</p>
+        <div class="grid projects-grid">
+          <!-- Project 1 -->
+          <article class="card reveal">
+            <div class="card-media">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h16v14H4z" opacity=".3"/><path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v12h16V6H4Zm10 9H6v-2h8v2Zm4-4H6V9h12v2Z"/></svg>
+            </div>
+            <div class="card-body">
+              <h3>Insight Dashboard</h3>
+              <p>Analytics platform with real‑time charts and role‑based access.</p>
+              <div class="tags"><span class="tag">React</span><span class="tag">Node</span><span class="tag">Postgres</span></div>
+            </div>
+          </article>
+          <!-- Project 2 -->
+          <article class="card reveal">
+            <div class="card-media">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 9l10 6 10-6-10-6Z" opacity=".3"/><path d="M12 21 2 15V9l10 6 10-6v6l-10 6Z"/></svg>
+            </div>
+            <div class="card-body">
+              <h3>Commerce Starter</h3>
+              <p>Headless storefront with fast search and checkout.</p>
+              <div class="tags"><span class="tag">Next.js</span><span class="tag">Stripe</span><span class="tag">Prisma</span></div>
+            </div>
+          </article>
+          <!-- Project 3 -->
+          <article class="card reveal">
+            <div class="card-media">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10v16H7z" opacity=".3"/><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2 2v16h10V4H7Zm8 14H9v-2h6v2Zm0-4H9V8h6v6Z"/></svg>
+            </div>
+            <div class="card-body">
+              <h3>Docs Engine</h3>
+              <p>MDX-based documentation with search and versioning.</p>
+              <div class="tags"><span class="tag">MDX</span><span class="tag">Algolia</span><span class="tag">Vercel</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="section">
+      <div class="container">
+        <h2 class="section-title reveal">Experience</h2>
+        <p class="section-sub reveal">Where I’ve been honing my craft.</p>
+        <div class="timeline">
+          <div class="time-item reveal">
+            <h3>Senior Frontend Engineer — Awesome Inc.</h3>
+            <small>2023 — Present</small>
+            <p>Led design‑system rollout, improved performance (TTI ↓35%), and mentored 4 engineers.</p>
+          </div>
+          <div class="time-item reveal">
+            <h3>Full‑stack Developer — Startup Co.</h3>
+            <small>2020 — 2023</small>
+            <p>Shipped new onboarding that increased activation by 22% and built CI/CD pipelines.</p>
+          </div>
+          <div class="time-item reveal">
+            <h3>Frontend Developer — Studio</h3>
+            <small>2018 — 2020</small>
+            <p>Delivered responsive sites for SMEs with accessibility baked in.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section">
+      <div class="container">
+        <h2 class="section-title reveal">Let’s Connect</h2>
+        <p class="section-sub reveal">Got a project or role in mind? I’d love to hear about it.</p>
+        <div class="grid" style="grid-template-columns: 1.1fr .9fr">
+          <form class="reveal" id="contactForm" aria-label="Contact form">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" placeholder="Your name" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="5" placeholder="Tell me a bit about your project…" required></textarea>
+            </div>
+            <button class="btn" type="submit">Send Message</button>
+            <p id="formStatus" class="section-sub" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="reveal" style="align-self:start">
+            <div class="pill" style="margin-bottom:12px">📍 Based in: Your City</div>
+            <p style="color:var(--muted)">Prefer email? Reach me at <a href="mailto:you@example.com" style="text-decoration:underline">you@example.com</a> or ping me on <a href="#" style="text-decoration:underline">LinkedIn</a>.</p>
+            <div class="grid" style="grid-template-columns: repeat(2,1fr); margin-top:16px">
+              <a class="card" href="#" aria-label="GitHub">
+                <div class="card-body"><b>GitHub</b><br/><span class="muted">@yourhandle</span></div>
+              </a>
+              <a class="card" href="#" aria-label="LinkedIn">
+                <div class="card-body"><b>LinkedIn</b><br/><span class="muted">/in/yourhandle</span></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="year"></span> JAHI. All rights reserved.</div>
+  </footer>
+
+  <button id="backToTop" aria-label="Back to top" title="Back to top" style="position:fixed; right:18px; bottom:18px; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#041016; box-shadow: var(--shadow); opacity:0; transform: translateY(8px); pointer-events:none; transition: opacity .2s ease, transform .2s ease">
+    ↑
+  </button>
+
+  <script>
+    // ------------------------------
+    // UTILITIES & INTERACTIONS
+    // ------------------------------
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const progress = document.getElementById('progress');
+    const backToTop = document.getElementById('backToTop');
+    const year = document.getElementById('year');
+
+    // Persisted theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const next = document.body.getAttribute('data-theme') === 'light' ? '' : 'light';
+      if (next) document.body.setAttribute('data-theme', next); else document.body.removeAttribute('data-theme');
+      localStorage.setItem('theme', next);
+    });
+
+    // Scroll progress bar
+    const onScroll = () => {
+      const h = document.documentElement;
+      const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight);
+      progress.style.width = (scrolled * 100) + '%';
+
+      // Show back-to-top
+      if (h.scrollTop > 600){
+        backToTop.style.opacity = 1;
+        backToTop.style.transform = 'translateY(0)';
+        backToTop.style.pointerEvents = 'auto';
+      } else {
+        backToTop.style.opacity = 0;
+        backToTop.style.transform = 'translateY(8px)';
+        backToTop.style.pointerEvents = 'none';
+      }
+    };
+    document.addEventListener('scroll', onScroll, { passive: true });
+
+    backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Active nav link highlight
+    const sections = [...document.querySelectorAll('main section')];
+    const navLinks = [...document.querySelectorAll('.nav-links a')];
+    const ioActive = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { threshold: 0.55 });
+    sections.forEach(s => ioActive.observe(s));
+
+    // Reveal-on-scroll animations
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          entry.target.classList.add('show');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+
+    // Fun hover sparkle on project cards
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', x + 'px');
+        card.style.setProperty('--my', y + 'px');
+        card.style.background = `radial-gradient(220px 160px at ${x}px ${y}px, rgba(103,232,249,.18), transparent 60%), linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02))`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.background = 'linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02))';
+      });
+    });
+
+    // Lightweight form handling (no backend) — opens mailto as a fallback
+    const form = document.getElementById('contactForm');
+    const statusEl = document.getElementById('formStatus');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      const subject = encodeURIComponent('Portfolio Inquiry from ' + data.name);
+      const body = encodeURIComponent(`${data.message}\n\n— ${data.name} (${data.email})`);
+      statusEl.textContent = 'Opening your email client…';
+      window.location.href = `mailto:you@example.com?subject=${subject}&body=${body}`;
+    });
+
+    // Set current year
+    year.textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
